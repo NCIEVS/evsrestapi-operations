@@ -84,6 +84,7 @@ finished loading and passed monthly content QA.
 See [the PharmSub instructions](docs/pharmsub_report.md) for environment
 configuration, validation, offline reruns, and the publication handoff.
 
+
 ### Generating OWL samples for EVSRESTAPI content QA
 
 `bin/owl_sampling.py` generates TSV sample files from terminology OWL release
