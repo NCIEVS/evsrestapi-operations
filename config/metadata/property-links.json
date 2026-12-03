@@ -1,0 +1,16 @@
+{
+  "CAS_Registry": "https://chem.nlm.nih.gov/chemidplus/rn/${code}",
+  "caDSR": "https://cadsr.cancer.gov/onedata/dmdirect/NIH/NCI/CO/CDEDD?filter=Administered%20Item%20%28Data%20Element%20CO%29.ConceptSearch.CNCPT_CONCAT=${code}",
+  "CHEBI_ID": "http://www.ebi.ac.uk/chebi/advancedSearchFT.do?searchString=${code}",
+  "ClinVar_Variation_ID": "https://www.ncbi.nlm.nih.gov/clinvar/variation/${code}",
+  "EntrezGene_ID": "http://www.ncbi.nlm.nih.gov/sites/entrez?Db=gene&cmd=ShowDetailView&TermToSearch=${code}",
+  "GenBank_Accession_Number": "http://www.ncbi.nlm.nih.gov/entrez/query.fcgi?db=gene&cmd=search&term=+${code}",
+  "HGNC_ID": "https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/${code}",
+  "miRBase_ID": "http://www.mirbase.org/cgi-bin/mirna_entry.pl?acc=${code}",
+  "NCI_Drug_Dictionary_ID": "https://www.cancer.gov/publications/dictionaries/cancer-drug/def/${code}",
+  "NSC Number": "https://dtp.cancer.gov/dtpstandard/servlet/dwindex?searchtype=NSC&outputformat=html&searchlist=${code}",
+  "OMIM_Number": "https://omim.org/entry/${code}",
+  "PubMedID_Primary_Reference": "http://www.ncbi.nlm.nih.gov:80/entrez/query.fcgi?cmd=Retrieve&db=PubMed&list_uids=${code}",
+  "Swiss_Prot": "https://www.uniprot.org/uniprot/${code}",
+  "ena": "https://www.ebi.ac.uk/ena/browser/view/${code}"
+}
