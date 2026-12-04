@@ -256,33 +256,31 @@ list_compaction_tasks(){
 }
 
 run_commands(){
-  if [[ $data == "print_env" ]]; then
-    print_env
-  fi
-  if [[ $data == "list" ]]; then
-    run_list_command
-  fi
-  if [[ $data =~ "remove" ]]; then
-    run_remove_command
-  fi
-  if [[ $data =~ "patch" ]]; then
-    run_patch_command
-  fi
-  if [[ $data == "drop_ctrp_db" ]]; then
-    run_drop_ctrp_db
-  fi
-  if [[ $data == "metadata" ]]; then
-    run_metadata_command
-  fi
-  if [[ $data == "init" ]]; then
-    run_init
-  fi
-  if [[ $data == "audit" ]]; then
-    run_audit_command
-  fi
-  if [[ $data == "list_compaction_tasks" ]]; then
-    list_compaction_tasks
-  fi
+  case $data in
+    print_env|list|drop_ctrp_db|init|list_compaction_tasks)
+      if [[ ${#arr[@]} -ne 1 ]]; then
+        echo "ERROR: $data does not accept arguments" >&2
+        exit 1
+      fi
+      ;;
+    remove|patch|metadata|audit) ;;
+    *)
+      echo "ERROR: Unknown command: $data" >&2
+      print_help >&2
+      ;;
+  esac
+
+  case $data in
+    print_env) print_env ;;
+    list) run_list_command ;;
+    remove) run_remove_command ;;
+    patch) run_patch_command ;;
+    drop_ctrp_db) run_drop_ctrp_db ;;
+    metadata) run_metadata_command ;;
+    init) run_init ;;
+    audit) run_audit_command ;;
+    list_compaction_tasks) list_compaction_tasks ;;
+  esac
 }
 
 print_completion() {
