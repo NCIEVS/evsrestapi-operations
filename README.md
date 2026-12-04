@@ -20,10 +20,10 @@ script usage, and API calls.
 The Java applications use Spring Boot 4.1.1 and the Gradle 9.3.0 wrapper in `web/`.
 Shared dependency versions come from the paired evsrestapi checkout; see its
 [version baseline](https://github.com/NCIEVS/evsrestapi/blob/develop/README.md#version-baseline).
-The documented local backends are OpenSearch 2.18.0 and Jena/Fuseki 5.3.0. Fuseki runs
+The documented local backends are OpenSearch 1.3.20 and Jena/Fuseki 5.3.0. Fuseki runs
 in its own Java 25 container, matching the loader/admin applications' Java version.
 
-External database tools retain their own Java requirements. OpenSearch 2.18.0 uses its bundled
+External database tools retain their own Java requirements. OpenSearch 1.3.20 uses its bundled
 Java 21 runtime. The old `bin/NCIEVS_Monthly.sh` Stardog workflow accepts `STARDOG_JAVA_HOME`
 (or falls back to `JAVA_HOME`); select a JDK supported by that installed Stardog version.
 
