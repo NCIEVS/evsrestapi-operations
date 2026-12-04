@@ -1,4 +1,4 @@
-VERSION=2.5.0
+VERSION=2.6.0
 BUILD_DIR=./build
 NCIT_DISJOINT_SOURCE=src/main/java/gov/nih/nci/evs/OWLDisjointWithProcessor.java
 NCIT_DISJOINT_CLASSES=${BUILD_DIR}/package/src/main/resources/ncit/disjoint/classes
