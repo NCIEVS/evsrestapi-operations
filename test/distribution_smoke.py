@@ -41,6 +41,11 @@ def run_smoke(archive, temporary):
     with zipfile.ZipFile(archive) as zipped:
         names = zipped.namelist()
         assert any(name.startswith("data/mappings/") for name in names)
+        assert "Makefile" in names
+        assert "src/main/resources/ncit/inference/GenerateOWLAPIInferred-2.0-jar-with-dependencies.jar" in names
+        assert "src/main/resources/ncit/OWLScrubber/owlscrubber-2.1.0-jar-with-dependencies.jar" in names
+        processor = zipped.read("src/main/resources/ncit/disjoint/classes/gov/nih/nci/evs/OWLDisjointWithProcessor.class")
+        assert processor[:4] == b"\xca\xfe\xba\xbe" and int.from_bytes(processor[6:8], "big") == 61
         assert "config/setenv.sh" not in names
         assert not any(name.startswith(("var/", "build/")) or "/work_" in name for name in names)
         for name in ("bin/evsrestapi-operations", "bin/ops-common.sh", "bin/process_supervisor.py", "bin/process_exec.sh"):

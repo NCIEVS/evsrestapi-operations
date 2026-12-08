@@ -381,4 +381,8 @@ files = [
 [metadata]
 lock-version = "2.0"
 python-versions = "^3.9"
+<<<<<<< HEAD
 content-hash = "2dffb587bb980849798594289b6443bc135c554f9d2d4fedb73b8a2d1db32cd9"
+=======
+content-hash = "99e81a52f3c21df6e45d59a916b309eaac4cf854c450fcd2e2ecc5e0d41873f5"
+>>>>>>> stage

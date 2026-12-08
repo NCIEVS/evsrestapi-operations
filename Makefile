@@ -3,6 +3,7 @@ BUILD_DIR=./build
 GRADLEW ?= ./gradlew
 PYTHON ?= python3
 
+# Packaging also compiles and includes the NCIt disjoint processor.
 build: java
 	$(PYTHON) bin/package_distribution.py $(VERSION)
 
