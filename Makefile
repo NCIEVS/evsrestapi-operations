@@ -1,21 +1,36 @@
 VERSION=2.6.0
 BUILD_DIR=./build
-NCIT_DISJOINT_SOURCE=src/main/java/gov/nih/nci/evs/OWLDisjointWithProcessor.java
-NCIT_DISJOINT_CLASSES=${BUILD_DIR}/package/src/main/resources/ncit/disjoint/classes
+GRADLEW ?= ./gradlew
+PYTHON ?= python3
 
-build:
-	@echo "Creating ${BUILD_DIR} directory if it does not exist"
-	@mkdir -p ${NCIT_DISJOINT_CLASSES}
-	@echo "Compiling NCIt disjoint processor"
-	@javac -d ${NCIT_DISJOINT_CLASSES} ${NCIT_DISJOINT_SOURCE}
-	@echo "Creating zip file. Version: ${VERSION}"
-	@rm -f ${BUILD_DIR}/evsrestapi-operations-${VERSION}.zip
-	@zip -r ${BUILD_DIR}/evsrestapi-operations-${VERSION}.zip ./bin ./config ./lib ./src ./poetry.lock ./pyproject.toml ./Makefile -x ".gitignore"
-	@cd ${BUILD_DIR}/package && zip -r ../evsrestapi-operations-${VERSION}.zip ./src/main/resources/ncit/disjoint/classes
+# Packaging also compiles and includes the NCIt disjoint processor.
+build: java
+	$(PYTHON) bin/package_distribution.py $(VERSION)
+
+java:
+	cd web && $(GRADLEW) spotlessCheck build
+
+test:
+	$(MAKE) test-java
+	$(MAKE) test-python
+
+test-java:
+	cd web && $(GRADLEW) test
+
+test-python:
+	poetry run pytest
+
+# Report HIGH and CRITICAL vulnerabilities in the Java dependencies (needs Trivy), as CI does.
+# The generated lockfile is always removed.
+scan:
+	@set -e; \
+	trap 'rm -rf "$(CURDIR)/web/gradle/dependency-locks" "$(CURDIR)/web/gradle.lockfile"' EXIT; \
+	cd web && $(GRADLEW) dependencies --write-locks > /dev/null; \
+	trivy fs gradle.lockfile --scanners vuln --severity HIGH,CRITICAL --format table
 
 clean:
-	@echo "Cleaning ${BUILD_DIR} package files"
-	@rm -f ${BUILD_DIR}/evsrestapi-operations-${VERSION}.zip
+	cd web && $(GRADLEW) clean
+	rm -f $(BUILD_DIR)/evsrestapi-operations-*.zip
 
 tag:
 	git tag -a "v`/bin/date +%Y-%m-%d`-${VERSION}.RELEASE" -m "Release `/bin/date +%Y-%m-%d`"
@@ -33,4 +48,4 @@ rmtag:
 	git tag -d "v`/bin/date +%Y-%m-%d`-${VERSION}.RELEASE"
 	git push origin --delete "v`/bin/date +%Y-%m-%d`-${VERSION}.RELEASE"
 
-.PHONY: build
+.PHONY: build java test test-java test-python scan clean
