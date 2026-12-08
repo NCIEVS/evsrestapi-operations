@@ -12,5 +12,6 @@
   "OMIM_Number": "https://omim.org/entry/${code}",
   "PubMedID_Primary_Reference": "http://www.ncbi.nlm.nih.gov:80/entrez/query.fcgi?cmd=Retrieve&db=PubMed&list_uids=${code}",
   "Swiss_Prot": "https://www.uniprot.org/uniprot/${code}",
-  "ena": "https://www.ebi.ac.uk/ena/browser/view/${code}"
+  "ena": "https://www.ebi.ac.uk/ena/browser/view/${code}",
+  "FDA_UNII_Code": "https://precision.fda.gov/uniisearch/srs/unii/${code}"
 }
