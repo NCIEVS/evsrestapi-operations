@@ -79,9 +79,17 @@ jobs:
       - name: Java checks and packaged applications
         working-directory: evsrestapi-operations/web
         run: bash gradlew spotlessCheck test integrationTest bootJar loaderJar spotbugsMain spotbugsTest
+      - name: Install Windows archive tools
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install zip unzip --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Join-Path $env:ChocolateyInstall bin >> $env:GITHUB_PATH
       - name: Python checks
         working-directory: evsrestapi-operations
         run: |
+          "$OPS_BASH" -c 'command -v zip && command -v unzip'
           pip install poetry
           poetry install
           poetry run pytest

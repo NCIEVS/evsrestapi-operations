@@ -16,6 +16,11 @@ dependencies {
   implementation 'org.springframework.boot:spring-boot-starter-webmvc'
   implementation 'org.springframework.boot:spring-boot-jackson2'
   implementation 'commons-cli:commons-cli:1.11.0'
+  constraints {
+    implementation('org.apache.thrift:libthrift:0.24.0') {
+      because 'Jena pulls in Thrift 0.22.0, affected by CVE-2026-43869, CVE-2026-43871 and CVE-2026-48586'
+    }
+  }
   compileOnly 'com.github.spotbugs:spotbugs-annotations:4.8.6'
   testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
   testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
