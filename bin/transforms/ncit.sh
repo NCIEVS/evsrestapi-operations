@@ -130,6 +130,8 @@ make_by_code_owl() {
     s#</term-group#</P383#g;
     s#<term-source#<P384#g;
     s#</term-source#</P384#g;
+    s{(rdf:(?:about|resource)="(?:[^"]*[/#])?)term-group"}{${1}P383"}g;
+    s{(rdf:(?:about|resource)="(?:[^"]*[/#])?)term-source"}{${1}P384"}g;
   ' "$SCRUBBED_OWL"
   [[ -s $SCRUBBED_OWL ]] || fail "By-code conversion left an empty OWL file: $SCRUBBED_OWL"
   cp "$SCRUBBED_OWL" "$FINAL_OWL"
