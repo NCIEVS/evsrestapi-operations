@@ -9,7 +9,7 @@ TRANSFORM = ROOT / "bin" / "transforms" / "ncit.sh"
 
 
 def write_executable(path: Path, content: str) -> None:
-    path.write_text(content)
+    path.write_text(content, encoding="utf-8", newline="\n")
     path.chmod(0o755)
 
 
@@ -30,6 +30,10 @@ def test_ncit_transform_runs_master_ctrp_pipeline(tmp_path: Path) -> None:
         '<P378 rdf:datatype="http://www.w3.org/2001/XMLSchema#string">NCI</P378>\n'
         '<P385 rdf:datatype="http://www.w3.org/2001/XMLSchema#string"></P385>\n'
         '<rdf:Description rdf:about="term-group">\n'
+        '<rdf:Description rdf:about="term-source">\n'
+        '<owl:AnnotationProperty rdf:about="http://example.org/ncit#term-group"/>\n'
+        '<rdfs:subPropertyOf rdf:resource="#term-source"/>\n'
+        '<rdfs:label>term-group and term-source</rdfs:label>\n'
     )
     inference_jar = tool_directory / "inference.jar"
     scrubber_jar = tool_directory / "scrubber.jar"
@@ -70,31 +74,36 @@ fi
     environment = os.environ.copy()
     environment.update(
         {
-            "JAVA_COMMAND": str(java_command),
-            "NCIT_WORK_DIRECTORY": str(work_directory),
-            "NCIT_INFERENCE_JAR": str(inference_jar),
-            "NCIT_SCRUBBER_DIRECTORY": str(tool_directory),
-            "NCIT_SCRUBBER_JAR": str(scrubber_jar),
-            "NCIT_SCRUBBER_PROPERTIES": str(scrubber_properties),
-            "NCIT_DISJOINT_DIRECTORY": str(disjoint_directory),
+            "JAVA_COMMAND": java_command.as_posix(),
+            "NCIT_WORK_DIRECTORY": work_directory.as_posix(),
+            "NCIT_INFERENCE_JAR": inference_jar.as_posix(),
+            "NCIT_SCRUBBER_DIRECTORY": tool_directory.as_posix(),
+            "NCIT_SCRUBBER_JAR": scrubber_jar.as_posix(),
+            "NCIT_SCRUBBER_PROPERTIES": scrubber_properties.as_posix(),
+            "NCIT_DISJOINT_DIRECTORY": disjoint_directory.as_posix(),
         }
     )
 
     result = subprocess.run(
-        [str(TRANSFORM), str(input_file), "123"],
+        [os.environ.get("OPS_BASH", "bash"), str(TRANSFORM), str(input_file), "123"],
         check=True,
         capture_output=True,
         text=True,
         env=environment,
+        timeout=30,
     )
 
     final_owl = output_directory / "ThesaurusInferred_forTS.owl"
-    assert result.stdout.splitlines()[-1] == str(final_owl)
+    assert Path(result.stdout.splitlines()[-1]) == final_owl
     final_content = final_owl.read_text()
     assert '<P383 rdf:datatype="test">PT</P383>' in final_content
     assert '<P384 rdf:datatype="test">NCI</P384>' in final_content
     assert '<P378>NCI</P378>' in final_content
     assert '<rdf:Description rdf:about="P383">' in final_content
+    assert '<rdf:Description rdf:about="P384">' in final_content
+    assert '<owl:AnnotationProperty rdf:about="http://example.org/ncit#P383"/>' in final_content
+    assert '<rdfs:subPropertyOf rdf:resource="#P384"/>' in final_content
+    assert '<rdfs:label>term-group and term-source</rdfs:label>' in final_content
     assert '<P385' not in final_content
     assert final_content.endswith("disjoint\n")
     ftp_zip = output_directory / "ThesaurusInferred_forTS.zip"
