@@ -1,9 +1,9 @@
 #!/bin/bash
 set -e
 
-# Keep the known Java 17 locations available for local and server runs. An
+# Keep the known Java 25 locations available for local and server runs. An
 # installation can select another executable explicitly with JAVA_COMMAND.
-export PATH="/opt/homebrew/opt/openjdk@17/bin:/usr/local/corretto-jdk17/bin:$PATH"
+export PATH="/opt/homebrew/opt/openjdk@25/bin:/usr/local/corretto-jdk25/bin:$PATH"
 
 TERMINOLOGY="ncit"
 INPUT_FILE=$1
