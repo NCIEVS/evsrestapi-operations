@@ -1,9 +1,9 @@
 #!/bin/bash
 set -e
 
-# Keep the known Java 17 locations available for local and server runs. An
+# Keep the known Java 25 locations available for local and server runs. An
 # installation can select another executable explicitly with JAVA_COMMAND.
-export PATH="/opt/homebrew/opt/openjdk@17/bin:/usr/local/corretto-jdk17/bin:$PATH"
+export PATH="/opt/homebrew/opt/openjdk@25/bin:/usr/local/corretto-jdk25/bin:$PATH"
 
 TERMINOLOGY="ncit"
 INPUT_FILE=$1
@@ -25,6 +25,12 @@ DISJOINT_DIRECTORY=${NCIT_DISJOINT_DIRECTORY:-$NCIT_RESOURCES/disjoint}
 DISJOINT_CLASSPATH=${NCIT_DISJOINT_CLASSPATH:-$DISJOINT_DIRECTORY/classes}
 DISJOINT_CLASS=${NCIT_DISJOINT_CLASS:-gov.nih.nci.evs.OWLDisjointWithProcessor}
 JAVA_COMMAND=${JAVA_COMMAND:-java}
+NCIT_XML_JAVA_OPTIONS=(
+  -Djdk.xml.maxElementDepth=1000
+  -Djdk.xml.entityExpansionLimit=1000000
+  -Djdk.xml.maxGeneralEntitySizeLimit=0
+  -Djdk.xml.totalEntitySizeLimit=0
+)
 
 FINAL_OWL=$OUTPUT_DIRECTORY/ThesaurusInferred_forTS.owl
 CREATE_ARCHIVES=${NCIT_CREATE_ARCHIVES:-true}
@@ -80,9 +86,8 @@ generate_inferred_owl() {
   local generated_file=${INPUT_FILE/Thesaurus/ThesaurusInf}
   local java_options
   read -r -a java_options <<<"${NCIT_INFERENCE_JAVA_OPTS:--Xmx20000m}"
-
   log "Generating inferred OWL from $INPUT_FILE"
-  "$JAVA_COMMAND" "${java_options[@]}" -jar "$INFERENCE_JAR" "file://$INPUT_FILE" 2>&1
+  "$JAVA_COMMAND" "${java_options[@]}" "${NCIT_XML_JAVA_OPTIONS[@]}" -jar "$INFERENCE_JAR" "file://$INPUT_FILE" 2>&1
   [[ -s $generated_file ]] || fail "Inference did not create the expected file: $generated_file"
   INFERRED_OWL=$generated_file
 }
@@ -113,7 +118,7 @@ scrub_inferred_owl() {
   log "Scrubbing inferred OWL for production"
   (
     cd "$SCRUBBER_DIRECTORY"
-    "$JAVA_COMMAND" "${java_options[@]}" -jar "$SCRUBBER_JAR" \
+    "$JAVA_COMMAND" "${java_options[@]}" "${NCIT_XML_JAVA_OPTIONS[@]}" -jar "$SCRUBBER_JAR" \
       -C "$SCRUBBER_PROPERTIES" -E -N "file://$INFERRED_OWL" -O "file://$SCRUBBED_OWL"
   ) 2>&1
   [[ -s $SCRUBBED_OWL ]] || fail "OWL scrubber did not create the expected file: $SCRUBBED_OWL"
@@ -130,6 +135,8 @@ make_by_code_owl() {
     s#</term-group#</P383#g;
     s#<term-source#<P384#g;
     s#</term-source#</P384#g;
+    s#rdf:about="term-group"#rdf:about="P383"#g;
+    s#rdf:about="term-source"#rdf:about="P384"#g;
   ' "$SCRUBBED_OWL"
   [[ -s $SCRUBBED_OWL ]] || fail "By-code conversion left an empty OWL file: $SCRUBBED_OWL"
   cp "$SCRUBBED_OWL" "$FINAL_OWL"
@@ -145,7 +152,7 @@ apply_disjoint_axioms() {
   log "Applying disjoint axioms"
   (
     cd "$OUTPUT_DIRECTORY"
-    "$JAVA_COMMAND" "${java_options[@]}" -cp "$DISJOINT_CLASSPATH" "$DISJOINT_CLASS" "$FINAL_OWL"
+    "$JAVA_COMMAND" "${java_options[@]}" "${NCIT_XML_JAVA_OPTIONS[@]}" -cp "$DISJOINT_CLASSPATH" "$DISJOINT_CLASS" "$FINAL_OWL"
   ) 2>&1
   if [[ -s $underscored_disjoint_owl ]]; then
     disjoint_owl=$underscored_disjoint_owl
