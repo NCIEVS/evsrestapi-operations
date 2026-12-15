@@ -83,7 +83,7 @@ generate_inferred_owl() {
   java_options+=(
     -Djdk.xml.maxElementDepth=1000
     -Djdk.xml.entityExpansionLimit=1000000
-    -Djdk.xml.maxGeneralEntitySizeLimit=0
+    -Djdk.xml.maxGeneralEntitySizeLimit=1000000000
     -Djdk.xml.totalEntitySizeLimit=0
   )
 
