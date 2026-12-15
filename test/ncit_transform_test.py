@@ -30,6 +30,7 @@ def test_ncit_transform_runs_master_ctrp_pipeline(tmp_path: Path) -> None:
         '<P378 rdf:datatype="http://www.w3.org/2001/XMLSchema#string">NCI</P378>\n'
         '<P385 rdf:datatype="http://www.w3.org/2001/XMLSchema#string"></P385>\n'
         '<rdf:Description rdf:about="term-group">\n'
+        '<rdf:Description rdf:about="term-source">\n'
     )
     inference_jar = tool_directory / "inference.jar"
     scrubber_jar = tool_directory / "scrubber.jar"
@@ -95,6 +96,7 @@ fi
     assert '<P384 rdf:datatype="test">NCI</P384>' in final_content
     assert '<P378>NCI</P378>' in final_content
     assert '<rdf:Description rdf:about="P383">' in final_content
+    assert '<rdf:Description rdf:about="P384">' in final_content
     assert '<P385' not in final_content
     assert final_content.endswith("disjoint\n")
     ftp_zip = output_directory / "ThesaurusInferred_forTS.zip"
