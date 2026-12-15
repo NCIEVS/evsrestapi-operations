@@ -47,7 +47,7 @@ if [[ $* == *inference.jar* ]]; then
   for option in \
     -Djdk.xml.maxElementDepth=1000 \
     -Djdk.xml.entityExpansionLimit=1000000 \
-    -Djdk.xml.maxGeneralEntitySizeLimit=1000000000 \
+    -Djdk.xml.maxGeneralEntitySizeLimit=0 \
     -Djdk.xml.totalEntitySizeLimit=0; do
     [[ " $* " == *" $option "* ]] || exit 1
   done
