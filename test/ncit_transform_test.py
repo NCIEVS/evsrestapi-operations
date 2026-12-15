@@ -43,14 +43,14 @@ def test_ncit_transform_runs_master_ctrp_pipeline(tmp_path: Path) -> None:
         java_command,
         """#!/bin/bash
 set -e
+for option in \
+  -Djdk.xml.maxElementDepth=1000 \
+  -Djdk.xml.entityExpansionLimit=1000000 \
+  -Djdk.xml.maxGeneralEntitySizeLimit=0 \
+  -Djdk.xml.totalEntitySizeLimit=0; do
+  [[ " $* " == *" $option "* ]] || exit 1
+done
 if [[ $* == *inference.jar* ]]; then
-  for option in \
-    -Djdk.xml.maxElementDepth=1000 \
-    -Djdk.xml.entityExpansionLimit=1000000 \
-    -Djdk.xml.maxGeneralEntitySizeLimit=0 \
-    -Djdk.xml.totalEntitySizeLimit=0; do
-    [[ " $* " == *" $option "* ]] || exit 1
-  done
   input=${!#}
   input=${input#file://}
   output=${input/Thesaurus/ThesaurusInf}

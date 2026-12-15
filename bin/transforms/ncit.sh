@@ -25,6 +25,12 @@ DISJOINT_DIRECTORY=${NCIT_DISJOINT_DIRECTORY:-$NCIT_RESOURCES/disjoint}
 DISJOINT_CLASSPATH=${NCIT_DISJOINT_CLASSPATH:-$DISJOINT_DIRECTORY/classes}
 DISJOINT_CLASS=${NCIT_DISJOINT_CLASS:-gov.nih.nci.evs.OWLDisjointWithProcessor}
 JAVA_COMMAND=${JAVA_COMMAND:-java}
+NCIT_XML_JAVA_OPTIONS=(
+  -Djdk.xml.maxElementDepth=1000
+  -Djdk.xml.entityExpansionLimit=1000000
+  -Djdk.xml.maxGeneralEntitySizeLimit=0
+  -Djdk.xml.totalEntitySizeLimit=0
+)
 
 FINAL_OWL=$OUTPUT_DIRECTORY/ThesaurusInferred_forTS.owl
 CREATE_ARCHIVES=${NCIT_CREATE_ARCHIVES:-true}
@@ -80,15 +86,8 @@ generate_inferred_owl() {
   local generated_file=${INPUT_FILE/Thesaurus/ThesaurusInf}
   local java_options
   read -r -a java_options <<<"${NCIT_INFERENCE_JAVA_OPTS:--Xmx20000m}"
-  java_options+=(
-    -Djdk.xml.maxElementDepth=1000
-    -Djdk.xml.entityExpansionLimit=1000000
-    -Djdk.xml.maxGeneralEntitySizeLimit=0
-    -Djdk.xml.totalEntitySizeLimit=0
-  )
-
   log "Generating inferred OWL from $INPUT_FILE"
-  "$JAVA_COMMAND" "${java_options[@]}" -jar "$INFERENCE_JAR" "file://$INPUT_FILE" 2>&1
+  "$JAVA_COMMAND" "${java_options[@]}" "${NCIT_XML_JAVA_OPTIONS[@]}" -jar "$INFERENCE_JAR" "file://$INPUT_FILE" 2>&1
   [[ -s $generated_file ]] || fail "Inference did not create the expected file: $generated_file"
   INFERRED_OWL=$generated_file
 }
@@ -119,7 +118,7 @@ scrub_inferred_owl() {
   log "Scrubbing inferred OWL for production"
   (
     cd "$SCRUBBER_DIRECTORY"
-    "$JAVA_COMMAND" "${java_options[@]}" -jar "$SCRUBBER_JAR" \
+    "$JAVA_COMMAND" "${java_options[@]}" "${NCIT_XML_JAVA_OPTIONS[@]}" -jar "$SCRUBBER_JAR" \
       -C "$SCRUBBER_PROPERTIES" -E -N "file://$INFERRED_OWL" -O "file://$SCRUBBED_OWL"
   ) 2>&1
   [[ -s $SCRUBBED_OWL ]] || fail "OWL scrubber did not create the expected file: $SCRUBBED_OWL"
@@ -153,7 +152,7 @@ apply_disjoint_axioms() {
   log "Applying disjoint axioms"
   (
     cd "$OUTPUT_DIRECTORY"
-    "$JAVA_COMMAND" "${java_options[@]}" -cp "$DISJOINT_CLASSPATH" "$DISJOINT_CLASS" "$FINAL_OWL"
+    "$JAVA_COMMAND" "${java_options[@]}" "${NCIT_XML_JAVA_OPTIONS[@]}" -cp "$DISJOINT_CLASSPATH" "$DISJOINT_CLASS" "$FINAL_OWL"
   ) 2>&1
   if [[ -s $underscored_disjoint_owl ]]; then
     disjoint_owl=$underscored_disjoint_owl
