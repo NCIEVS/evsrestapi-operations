@@ -80,7 +80,12 @@ generate_inferred_owl() {
   local generated_file=${INPUT_FILE/Thesaurus/ThesaurusInf}
   local java_options
   read -r -a java_options <<<"${NCIT_INFERENCE_JAVA_OPTS:--Xmx20000m}"
-  java_options+=(-Djdk.xml.maxElementDepth=5000)
+  java_options+=(
+    -Djdk.xml.maxElementDepth=1000
+    -Djdk.xml.entityExpansionLimit=1000000
+    -Djdk.xml.maxGeneralEntitySizeLimit=0
+    -Djdk.xml.totalEntitySizeLimit=0
+  )
 
   log "Generating inferred OWL from $INPUT_FILE"
   "$JAVA_COMMAND" "${java_options[@]}" -jar "$INFERENCE_JAR" "file://$INPUT_FILE" 2>&1
